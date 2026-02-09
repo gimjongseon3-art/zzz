@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Re-Born: 외모 수치 재설정</title>
+    <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT/fonts/static/woff2/SUIT.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8e86ff;
+            --secondary: #f0f2f5;
+            --accent: #ff7eb3;
+            --text-main: #2d3436;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'SUIT', sans-serif;
+            border-radius: 12px; /* 기본 요소를 둥글게 */
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* 세련된 상단 네비게이션 */
+        nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        nav button {
+            background: transparent;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #636e72;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        nav button.active-nav {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(142, 134, 255, 0.4);
+        }
+
+        /* 메인 컨테이너 */
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            border-radius: 30px; /* 더 둥글게 */
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page { display: none; }
+        .active { display: block; }
+
+        h1 { font-size: 2rem; color: var(--primary); margin-bottom: 20px; }
+        h2 { font-size: 1.5rem; margin-top: 30px; color: #4834d4; }
+
+        /* 스토리 페이지 스타일 */
+        .quote-box {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 25px;
+            border-left: 8px solid var(--primary);
+            margin: 25px 0;
+            position: relative;
+        }
+
+        .system-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .system-item {
+            background: #fff;
+            padding: 15px;
+            border: 1px solid #eee;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* 학교 일정 테이블 스타일 */
+        .table-wrapper { overflow: hidden; border: 1px solid #eee; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f1f2f6; padding: 15px; color: #576574; font-size: 0.9rem; }
+        td { padding: 15px; border-bottom: 1px solid #f1f2f6; }
+
+        /* 캐릭터 슬라이더 UI */
+        .char-nav {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .char-select-btn {
+            background: #f1f2f6;
+            border: none;
+            padding: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .char-select-btn:hover { background: #dfe4ea; }
+        .char-select-btn.active-char {
+            background: var(--accent);
+            color: white;
+        }
+
+        .char-flex {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .slider-viewport {
+            width: 100%;
+            max-width: 350px;
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .slider-track {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+        }
+
+        .slider-track img {
+            width: 350px;
+            height: 100%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.7);
+            border: none;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            font-weight: bold;
+        }
+        .prev-arrow { left: 10px; }
+        .next-arrow { right: 10px; }
+
+        .char-info-card {
+            width: 100%;
+            background: #fafafa;
+            padding: 25px;
+            border-radius: 20px;
+        }
+
+        .speech-bubble {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            border-radius: 15px 15px 15px 2px;
+            display: inline-block;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <button id="btn-story" class="active-nav" onclick="showPage('story')">스토리</button>
+    <button id="btn-school" onclick="showPage('school')">일정</button>
+    <button id="btn-characters" onclick="showPage('characters')">캐릭터</button>
+</nav>
+
+<div class="container">
+    <div class="card">
+        
+        <div id="story" class="page active">
+            <h1>✨ Re-Born</h1>
+            <p>소외받던 당신의 인생을 180도 바꿀 기회가 찾아왔습니다.</p>
+            
+            <div class="quote-box">
+                <small>작성자: 인생리셋장인</small><br>
+                <strong>"ㅋㅋㅋ 언제까지 그렇게 살래. 너네 외모수치를 1부터 10까지 중에 재설정할 수 있으면 할래? 이 링크로 들어가면 바꿔줌 ㅋㅋㅋ"</strong><br>
+                <span style="color: var(--primary); font-size: 0.8rem;">hxxp://Re-Born.com/face_value</span>
+            </div>
+
+            <h3>외모 수치 가이드</h3>
+            <div class="system-list">
+                <div class="system-item">Lv.1~3<br><small>기존과 비슷하거나 더 나빠짐.</small></div>
+                <div class="system-item">Lv.4~6<br><small>평범하고 깔끔한 훈남.</small></div>
+                <div class="system-item">Lv.7~8<br><small>길거리 캐스팅 대상, 연예인 지망생 급.</small></div>
+                <div class="system-item">Lv.9~10<br><small>천상계 비주얼</small></div>
+            </div>
+        </div>
+
+        <div id="school" class="page">
+            <h1>🏫 크랙고등학교 가이드</h1>
+            <p>인문계 고등학교의 활기찬(혹은 살벌한) 일정을 확인하세요.</p>
+            
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>시기</th><th>주요 이벤트</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>4월 / 9월</td><td>중간고사 (넷째주)</td></tr>
+                        <tr><td>5월</td><td>체육대회 & 가정의 달 행사</td></tr>
+                        <tr><td>6월 / 12월</td><td>기말고사</td></tr>
+                        <tr><td>7-8월 / 12-2월</td><td>여름/겨울 대방학</td></tr>
+                        <tr><td>10월</td><td>크랙 예술제 (축제)</td></tr>
+                        <tr><td>2월</td><td>졸업식</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="characters" class="page">
+            <h1>👥 등장인물</h1>
+            
+            <div class="char-nav">
+                <button class="char-select-btn" onclick="displayChar('arin', this)">서아린</button>
+                <button class="char-select-btn" onclick="displayChar('seoa', this)">윤서아</button>
+                <button class="char-select-btn" onclick="displayChar('yunseo', this)">하윤서</button>
+                <button class="char-select-btn" onclick="displayChar('hayun', this)">임하윤</button>
+            </div>
+
+            <div id="char-content" class="char-flex" style="display: none;">
+                <div class="slider-viewport">
+                    <button class="nav-arrow prev-arrow" onclick="moveSlide(-1)">◀</button>
+                    <div id="slider-track" class="slider-track"></div>
+                    <button class="nav-arrow next-arrow" onclick="moveSlide(1)">▶</button>
+                </div>
+
+                <div class="char-info-card">
+                    <h2 id="char-name" style="margin: 0; color: var(--primary);"></h2>
+                    <p id="char-meta" style="color: #636e72; font-weight: bold;"></p>
+                    <p id="char-detail" style="line-height: 1.8;"></p>
+                    <div class="speech-bubble" id="char-speech"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-nav'));
+        
+        document.getElementById(pageId).classList.add('active');
+        document.getElementById('btn-' + pageId).classList.add('active-nav');
+    }
+
+    const charData = {
+        arin: {
+            name: "서아린", meta: "2학년 1반 | INTJ | 흑발 생머리, 붉은 눈",
+            detail: "차갑고 이성적인 전교 1등. 당신을 괴롭혔던 이유는 단순히 '비효율적이고 눈에 거슬려서'였습니다. 외모가 변한 당신을 보고 어떤 논리적인 오류를 겪게 될까요?",
+            speech: "“변했다고 해서 네 과거의 데이터가 사라지는 건 아니야.”",
+            imgs: ["https://i.ifh.cc/kSMBcG.jpg", "https://i.ifh.cc/k4XvRC.jpg", "https://i.ifh.cc/laP2x9.jpg"]
+        },
+        seoa: {
+            name: "윤서아", meta: "3학년 1반 | ISFJ | 은발 웨이브, 금안",
+            detail: "겉과 속이 다른 상냥한 선배. 겉으로는 천사 같지만, 속으로는 당신을 깊게 경멸하고 있었습니다.",
+            speech: "“어머, 너 정말 몰라보게 바뀌었구나? (기분 나빠...)”",
+            imgs: ["https://i.ifh.cc/HOhy03.jpg", "https://i.ifh.cc/J4gfDq.jpg", "https://i.ifh.cc/AQZB3v.jpg"]
+        },
+        yunseo: {
+            name: "하윤서", meta: "2학년 2반 | ENTJ | 핑크 양갈래, 녹안",
+            detail: "인기 아이돌 '헤일리'. 학교에서는 당신을 빵셔틀이나 무릎 베개로 부리던 최상위 포식자입니다.",
+            speech: "“야, 샌드백. 얼굴 좀 반반해졌다고 주제 파악 못 하는 거 아니지?”",
+            imgs: ["https://i.ifh.cc/xvzrpw.jpg", "https://i.ifh.cc/k04fNW.jpg", "https://i.ifh.cc/atpqLL.jpg"]
+        },
+        hayun: {
+            name: "임하윤", meta: "2학년 2반 | ESFP | 백금발 사이드업, 적안",
+            detail: "엉성하고 귀여운 일진. 돈을 뺏으려 위협하지만 어딘가 허당미가 넘치는 미워할 수 없는 성격입니다.",
+            speech: "“크아아앙!! 주머니에 있는 돈 다 내놓지 않으면 잡아먹겠다앙!!”",
+            imgs: ["https://i.ifh.cc/bATBVL.jpg", "https://i.ifh.cc/CVZzpR.jpg", "https://i.ifh.cc/W1oDv4.jpg"]
+        }
+    };
+
+    let currentIdx = 0;
+
+    function displayChar(id, btn) {
+        const char = charData[id];
+        document.getElementById('char-content').style.display = 'flex';
+        
+        // 버튼 활성화 표시
+        document.querySelectorAll('.char-select-btn').forEach(b => b.classList.remove('active-char'));
+        btn.classList.add('active-char');
+
+        // 슬라이더 초기화
+        const track = document.getElementById('slider-track');
+        track.innerHTML = '';
+        currentIdx = 0;
+        track.style.transform = `translateX(0px)`;
+
+        char.imgs.forEach(src => {
+            const img = document.createElement('img');
+            img.src = src;
+            track.appendChild(img);
+        });
+
+        document.getElementById('char-name').innerText = char.name;
+        document.getElementById('char-meta').innerText = char.meta;
+        document.getElementById('char-detail').innerText = char.detail;
+        document.getElementById('char-speech').innerText = char.speech;
+    }
+
+    function moveSlide(dir) {
+        const track = document.getElementById('slider-track');
+        const limit = track.children.length;
+        currentIdx = (currentIdx + dir + limit) % limit;
+        track.style.transform = `translateX(-${currentIdx * 350}px)`;
+    }
+</script>
+
+</body>
+</html>
